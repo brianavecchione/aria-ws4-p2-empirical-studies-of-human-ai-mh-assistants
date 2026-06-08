@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI & Wellbeing Study — Participant Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sand:    #f5f0e8;
+      --warm:    #ede6d6;
+      --taupe:   #c4b89a;
+      --brown:   #7a6652;
+      --ink:     #2e2520;
+      --muted:   #6b5f54;
+      --accent:  #5c7a6e;
+      --accent-light: #e4eeec;
+      --red-soft: #c0544a;
+      --red-bg:  #fdf1f0;
+      --border:  rgba(122,102,82,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--sand);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    .page-wrap {
+      position: relative; z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .study-label {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 2px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-family: 'Lora', serif;
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.75;
+    }
+
+    .affil {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: var(--taupe);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-child { border-bottom: none; }
+
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    p {
+      font-size: 0.97rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    /* ── PLACEHOLDER BLOCK ── */
+    .placeholder {
+      background: var(--warm);
+      border-left: 3px solid var(--taupe);
+      border-radius: 0 4px 4px 0;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      color: var(--brown);
+      font-style: italic;
+      margin: 18px 0;
+      line-height: 1.6;
+    }
+
+    /* ── ELIGIBILITY LIST ── */
+    .criteria-list {
+      list-style: none;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .criteria-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .criteria-list li::before {
+      content: '';
+      display: block;
+      flex-shrink: 0;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+    }
+
+    /* ── TIMELINE STEPS ── */
+    .steps {
+      margin: 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      padding: 0 0 28px;
+      position: relative;
+    }
+
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 15px; top: 32px; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--warm);
+      border: 1px solid var(--taupe);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--brown);
+      font-family: 'Lora', serif;
+    }
+
+    .step-body { padding-top: 5px; }
+    .step-body strong {
+      display: block;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .step-body span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* ── RESOURCES GRID ── */
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .resource-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 20px;
+      text-decoration: none;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .resource-card:hover {
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      transform: translateY(-2px);
+    }
+
+    .resource-name {
+      font-weight: 500;
+      font-size: 0.92rem;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .resource-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .resource-contact {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ── CRISIS BANNER ── */
+    .crisis-banner {
+      background: var(--red-bg);
+      border: 1px solid rgba(192,84,74,0.2);
+      border-radius: 6px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .crisis-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .crisis-text { font-size: 0.9rem; color: var(--ink); line-height: 1.6; }
+    .crisis-text strong { color: var(--red-soft); }
+    .crisis-text a { color: var(--red-soft); font-weight: 500; }
+
+    /* ── UPLOAD SECTION ── */
+    .upload-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 36px 32px;
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    .upload-icon {
+      font-size: 2.2rem;
+      margin-bottom: 14px;
+      display: block;
+      opacity: 0.7;
+    }
+
+    .upload-box h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .upload-box p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 400px;
+      margin: 0 auto 22px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 12px 28px;
+      border-radius: 4px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #4a6659;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background: transparent;
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      margin-left: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover { background: var(--accent-light); }
+
+    .upload-note {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--taupe);
+      font-style: italic;
+    }
+
+    /* ── HOW TO EXPORT ── */
+    .export-instructions {
+      background: var(--warm);
+      border-radius: 6px;
+      padding: 22px 26px;
+      margin-top: 20px;
+    }
+
+    .export-instructions h4 {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .export-steps {
+      list-style: none;
+      counter-reset: export-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .export-steps li {
+      counter-increment: export-counter;
+      display: flex; gap: 10px;
+      font-size: 0.86rem; color: var(--muted);
+    }
+
+    .export-steps li::before {
+      content: counter(export-counter);
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--taupe);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* ── CONTACT ── */
+    .contact-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .contact-item { font-size: 0.9rem; color: var(--muted); }
+    .contact-item strong { color: var(--ink); font-weight: 500; display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+    .contact-item a { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 0 48px;
+      font-size: 0.78rem;
+      color: var(--taupe);
+      line-height: 1.7;
+    }
+
+    /* ── FADE IN ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    header, section {
+      animation: fadeUp 0.6s ease both;
+    }
+
+    section:nth-child(2) { animation-delay: 0.08s; }
+    section:nth-child(3) { animation-delay: 0.14s; }
+    section:nth-child(4) { animation-delay: 0.20s; }
+    section:nth-child(5) { animation-delay: 0.26s; }
+    section:nth-child(6) { animation-delay: 0.32s; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="study-label">Research Participant Portal</div>
+    <h1>AI &amp; Wellbeing Study</h1>
+    <p class="subtitle">
+      A qualitative study examining how people use AI assistants for emotional support and companionship — and what that means for mental health and personal experience.
+    </p>
+    <p class="affil">
+      Brown University &nbsp;·&nbsp; Dartmouth College &nbsp;·&nbsp; Data &amp; Society Research Institute
+    </p>
+  </header>
+
+  <!-- ABOUT THE STUDY -->
+  <section id="about">
+    <div class="section-eyebrow">About</div>
+    <h2>What this study is about</h2>
+    <p>
+      Many people now turn to AI tools — like ChatGPT, Claude, or others — to talk through difficult feelings, seek advice, or simply find a sense of connection. This study explores those experiences in depth: how they unfold over time, how they vary across different people and contexts, and what they reveal about the role of AI in everyday emotional life.
+    </p>
+    <div class="placeholder">
+      [IRB-approved description of study purpose and scope to be inserted here. Include: research questions being addressed, anticipated contribution, funding source, and institutional affiliations with IRB protocol numbers.]
+    </div>
+    <p>
+      Participation is entirely voluntary. You may withdraw at any time, for any reason, without consequence.
+    </p>
+  </section>
+
+  <!-- ELIGIBILITY & WHAT'S INVOLVED -->
+  <section id="eligibility">
+    <div class="section-eyebrow">Participation</div>
+    <h2>Who can participate &amp; what's involved</h2>
+
+    <p>You may be eligible if you:</p>
+    <ul class="criteria-list">
+      <li>Are 18 years of age or older</li>
+      <li>Are a current resident of the United States</li>
+      <li>Have used an AI chatbot or assistant to discuss personal, emotional, or mental health topics at least once per week for at least the past three months</li>
+      <li>[Additional eligibility criteria to be confirmed pending IRB]</li>
+    </ul>
+
+    <p style="margin-top: 20px;">The study takes place in multiple phases:</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>Chat log donation</strong>
+          <span>Export and upload your conversation history from the AI tool(s) you use. This is a required first step for all participants. Instructions and the secure upload portal are in the section below. [Compensation TBD.]</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>Screener survey</strong>
+          <span>A brief questionnaire completed after your upload. Takes approximately 5–10 minutes. Responses are used to select a subset of participants for interviews.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>Interview (by invitation)</strong>
+          <span>A one-on-one conversation with a member of our research team about your experiences. Approximately 60–90 minutes, conducted via video call. Not all participants who complete Steps 1 and 2 will be selected for an interview. [Compensation TBD.]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="placeholder">
+      [Full informed consent language, compensation details, data retention and destruction policies, and any follow-up contact procedures to be inserted pending IRB approval.]
+    </div>
+  </section>
+
+  <!-- MENTAL HEALTH RESOURCES -->
+  <section id="resources">
+    <div class="section-eyebrow">Support</div>
+    <h2>Mental health resources</h2>
+    <p>
+      This study touches on topics that may bring up difficult feelings. Whether or not you are currently in distress, these resources are here for you.
+    </p>
+
+    <div class="crisis-banner">
+      <div class="crisis-icon">🔴</div>
+      <div class="crisis-text">
+        <strong>If you are in crisis or in immediate danger,</strong> please call or text <a href="tel:988">988</a> (Suicide &amp; Crisis Lifeline) or go to your nearest emergency room. You can also text HOME to <a href="sms:741741">741741</a> (Crisis Text Line) to reach a counselor by text.
+      </div>
+    </div>
+
+    <div class="resources-grid">
+
+      <a class="resource-card" href="https://988lifeline.org" target="_blank" rel="noopener">
+        <span class="resource-name">988 Suicide &amp; Crisis Lifeline</span>
+        <span class="resource-desc">Free, confidential support for people in distress, 24/7.</span>
+        <span class="resource-contact">Call or text: 988</span>
+      </a>
+
+      <a class="resource-card" href="https://www.crisistextline.org" target="_blank" rel="noopener">
+        <span class="resource-name">Crisis Text Line</span>
+        <span class="resource-desc">Free, 24/7 text-based crisis counseling.</span>
+        <span class="resource-contact">Text HOME to 741741</span>
+      </a>
+
+      <a class="resource-card" href="https://www.nami.org/help" target="_blank" rel="noopener">
+        <span class="resource-name">NAMI Helpline</span>
+        <span class="resource-desc">Information, referrals, and support for mental health conditions.</span>
+        <span class="resource-contact">1-800-950-6264 · M–F 10am–10pm ET</span>
+      </a>
+
+      <a class="resource-card" href="https://www.samhsa.gov/find-help/national-helpline" target="_blank" rel="noopener">
+        <span class="resource-name">SAMHSA Helpline</span>
+        <span class="resource-desc">Treatment referral and information service, 24/7, free &amp; confidential.</span>
+        <span class="resource-contact">1-800-662-4357</span>
+      </a>
+
+      <a class="resource-card" href="https://www.thetrevorproject.org/get-help/" target="_blank" rel="noopener">
+        <span class="resource-name">The Trevor Project</span>
+        <span class="resource-desc">Crisis intervention &amp; suicide prevention for LGBTQ+ young people.</span>
+        <span class="resource-contact">1-866-488-7386 · 24/7</span>
+      </a>
+
+      <a class="resource-card" href="https://www.psychologytoday.com/us/therapists" target="_blank" rel="noopener">
+        <span class="resource-name">Find a Therapist</span>
+        <span class="resource-desc">Psychology Today's searchable directory of licensed therapists by location and specialty.</span>
+        <span class="resource-contact">psychologytoday.com</span>
+      </a>
+
+    </div>
+
+    <p style="margin-top: 22px; font-size: 0.84rem;">
+      If anything in this study raises concerns you'd like to discuss with the research team, please reach out using the contact information below. You are also always welcome to pause or withdraw.
+    </p>
+  </section>
+
+  <!-- DATA DONATION / UPLOAD -->
+  <section id="upload">
+    <div class="section-eyebrow">Data Donation</div>
+    <h2>Share your chat logs</h2>
+    <p>
+      Uploading exported conversation histories from the AI tool(s) you use is a required first step for all participants. This gives us a grounded, longitudinal view of how AI interactions unfold in practice — context that interviews alone cannot capture.
+    </p>
+    <p>
+      You control what you share. You may redact or remove specific conversations before uploading, and you will not be asked to share anything beyond what you export yourself.
+    </p>
+
+    <div class="upload-box">
+      <span class="upload-icon">📁</span>
+      <h3>Secure file upload</h3>
+      <p>Files are uploaded directly to a secure, access-controlled Google Drive folder visible only to the research team.</p>
+      <a href="#" class="btn-primary" id="upload-btn">Upload your files</a>
+      <a href="#export-help" class="btn-secondary">How to export</a>
+      <p class="upload-note">
+        [Upload workflow URL to be linked here. This button will route to the intake form / Google Drive upload flow once configured.]
+      </p>
+    </div>
+
+    <div class="export-instructions" id="export-help">
+      <h4>How to export your conversation history</h4>
+      <ul class="export-steps">
+        <li><strong>ChatGPT:</strong> Go to Settings → Data Controls → Export Data. You will receive a .zip file via email containing your conversation history as a JSON file.</li>
+        <li><strong>Claude (claude.ai):</strong> Go to Settings → Privacy → Export Data. Your conversations will be emailed as a JSON file.</li>
+        <li><strong>Other platforms:</strong> Check the platform's settings for a "data export," "download my data," or "privacy" option. If you're unsure, feel free to ask your interviewer for help.</li>
+        <li>Once you have your file, return to this page and use the upload button above. You do not need to upload your entire export — you may share only the conversations you feel comfortable sharing.</li>
+      </ul>
+    </div>
+
+    <div class="placeholder" style="margin-top: 20px;">
+      [Data handling and storage disclosure, including retention period, access controls, anonymization/de-identification procedures, and participant rights re: data deletion, to be inserted pending IRB.]
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-eyebrow">Contact</div>
+    <h2>Questions &amp; concerns</h2>
+    <p>
+      If you have questions about the study, your rights as a research participant, or would like to withdraw, please contact us.
+    </p>
+
+    <div class="contact-row">
+      <div class="contact-item">
+        <strong>Study team</strong>
+        <a href="mailto:[study-email@institution.edu]">[study-email@institution.edu]</a>
+      </div>
+      <div class="contact-item">
+        <strong>Principal investigator</strong>
+        [Name, Institution — TBD]
+      </div>
+      <div class="contact-item">
+        <strong>IRB / participant rights</strong>
+        [IRB contact information to be added pending protocol approval]
+      </div>
+    </div>
+
+    <div class="placeholder" style="margin-top: 20px;">
+      [Full IRB protocol number and institutional review board contact to be inserted once approved.]
+    </div>
+  </section>
+
+  <footer>
+    <p>This study is conducted in accordance with [IRB protocol #TBD]. Participation is voluntary and confidential. &copy; 2026.</p>
+  </footer>
+
+</div>
+</body>
+</html>
